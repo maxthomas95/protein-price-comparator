@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Protein Price Comparator</title>
+  <meta name="description" content="Compare foods and powders by what a serving of protein actually costs.">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.95 6.75 19.7l1-5.85L3.5 9.7l5.9-.9z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="28" height="28">
+        <div>
+          <h1>Protein Price</h1>
+          <p class="sync" id="sync-status" role="status"><span class="dot"></span><span class="sync-text">Loading…</span></p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary add-desktop" id="add-btn" type="button">
+          <svg class="icon"><use href="#i-plus"/></svg><span>Add item</span>
+        </button>
+        <button class="btn-icon" id="settings-btn" type="button" aria-label="Settings" title="Settings">
+          <svg class="icon"><use href="#i-gear"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="banner hidden" id="legacy-banner" aria-live="polite">
+      <p id="legacy-text"></p>
+      <div class="banner-actions">
+        <button class="btn btn-ghost" id="legacy-dismiss" type="button">Not now</button>
+        <button class="btn btn-primary" id="legacy-import" type="button">Import</button>
+      </div>
+    </section>
+
+    <section class="best hidden" id="best" aria-label="Best value">
+      <div class="best-icon"><svg class="icon"><use href="#i-trophy"/></svg></div>
+      <div class="best-body">
+        <p class="eyebrow" id="best-label">Best value</p>
+        <p class="best-name" id="best-name"></p>
+        <p class="best-meta" id="best-meta"></p>
+      </div>
+      <div class="best-value">
+        <span class="best-price" id="best-price"></span>
+        <span class="best-unit" id="best-unit"></span>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Filter and sort">
+      <label class="search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" id="search" placeholder="Search name, brand, store" autocomplete="off" aria-label="Search">
+      </label>
+      <div class="toolbar-row">
+        <div class="chips" role="radiogroup" aria-label="Show">
+          <label class="chip"><input type="radio" name="filter" value="all" checked><span>All</span></label>
+          <label class="chip"><input type="radio" name="filter" value="favorites"><span><svg class="icon icon-sm"><use href="#i-star"/></svg><span class="chip-text">Favorites</span></span></label>
+        </div>
+        <div class="sort">
+          <label class="visually-hidden" for="sort-key">Sort by</label>
+          <select id="sort-key">
+            <option value="costPerTarget">Cost / 30 g</option>
+            <option value="quality">Quality</option>
+            <option value="name">Name</option>
+            <option value="store">Store</option>
+            <option value="updatedAt">Recent</option>
+          </select>
+          <button class="btn-icon" id="sort-dir" type="button" aria-label="Reverse order" title="Reverse order">
+            <svg class="icon"><use href="#i-sort"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="list-head" aria-hidden="true">
+      <span></span><span>Item</span><span>Price</span><span>Protein</span><span>$ / g</span>
+      <span>Quality</span><span id="head-target">Cost per 30 g</span><span></span>
+    </div>
+    <ul class="list" id="list" aria-label="Items"></ul>
+
+    <section class="empty hidden" id="empty">
+      <div class="empty-art"><svg class="icon"><use href="#i-search"/></svg></div>
+      <h2 id="empty-title">No items yet</h2>
+      <p id="empty-text">Add what you buy and see what 30 g of protein really costs.</p>
+      <div class="empty-actions" id="empty-actions">
+        <button class="btn btn-primary" id="empty-add" type="button">Add your first item</button>
+        <button class="btn btn-ghost" id="empty-samples" type="button">Load examples</button>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" type="button" aria-label="Add item">
+    <svg class="icon"><use href="#i-plus"/></svg>
+  </button>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Item editor: bottom sheet on phones, centered dialog on desktop -->
+  <dialog id="item-dialog" class="sheet" aria-labelledby="item-title">
+    <form id="item-form" method="dialog" novalidate>
+      <header class="sheet-head">
+        <h2 id="item-title">Add item</h2>
+        <button class="btn-icon" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+
+      <div class="sheet-body">
+        <div class="field">
+          <label for="f-name">Name</label>
+          <input id="f-name" name="name" type="text" required maxlength="120" placeholder="Chicken breast" autocomplete="off">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="f-brand">Brand</label>
+            <input id="f-brand" name="brand" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-store">Store</label>
+            <input id="f-store" name="store" type="text" maxlength="80" autocomplete="off" list="store-list">
+            <datalist id="store-list"></datalist>
+          </div>
+        </div>
+
+        <fieldset class="group">
+          <legend>Price</legend>
+          <div class="segmented">
+            <label><input type="radio" name="priceMode" value="totalPrice" checked><span>Package</span></label>
+            <label><input type="radio" name="priceMode" value="unitPrice"><span>Per weight</span></label>
+          </div>
+          <div class="mode" data-mode="totalPrice">
+            <div class="grid-3">
+              <div class="field">
+                <label for="f-priceTotal">Price</label>
+                <div class="affix"><span class="currency"></span><input id="f-priceTotal" name="priceTotal" type="text" inputmode="decimal" placeholder="39.99"></div>
+              </div>
+              <div class="field">
+                <label for="f-packageAmount">Size</label>
+                <input id="f-packageAmount" name="packageAmount" type="text" inputmode="decimal" placeholder="5">
+              </div>
+              <div class="field">
+                <label for="f-packageUnit">Unit</label>
+                <select id="f-packageUnit" name="packageUnit"><option>g</option><option>kg</option><option>oz</option><option selected>lb</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="mode" data-mode="unitPrice">
+            <div class="grid-2">
+              <div class="field">
+                <label for="f-unitPrice">Price</label>
+                <div class="affix"><span class="currency"></span><input id="f-unitPrice" name="unitPrice" type="text" inputmode="decimal" placeholder="2.49"></div>
+              </div>
+              <div class="field">
+                <label for="f-unitPriceUnit">Per</label>
+                <select id="f-unitPriceUnit" name="unitPriceUnit"><option>g</option><option>kg</option><option>oz</option><option selected>lb</option></select>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Protein</legend>
+          <div class="segmented">
+            <label><input type="radio" name="proteinBasis" value="perServing" checked><span>Per serving</span></label>
+            <label><input type="radio" name="proteinBasis" value="per100g"><span>Per 100 g</span></label>
+          </div>
+          <div class="mode" data-basis="perServing">
+            <div class="grid-3">
+              <div class="field">
+                <label for="f-proteinPerServing">Protein (g)</label>
+                <input id="f-proteinPerServing" name="proteinPerServing" type="text" inputmode="decimal" placeholder="25">
+              </div>
+              <div class="field">
+                <label for="f-servingSizeAmount">Serving</label>
+                <input id="f-servingSizeAmount" name="servingSizeAmount" type="text" inputmode="decimal" placeholder="32">
+              </div>
+              <div class="field">
+                <label for="f-servingSizeUnit">Unit</label>
+                <select id="f-servingSizeUnit" name="servingSizeUnit"><option selected>g</option><option>kg</option><option>oz</option><option>lb</option></select>
+              </div>
+            </div>
+            <p class="hint">From the nutrition label: e.g. 25 g protein in a 32 g scoop.</p>
+          </div>
+          <div class="mode" data-basis="per100g">
+            <div class="field">
+              <label for="f-proteinPer100g">Protein per 100 g (g)</label>
+              <input id="f-proteinPer100g" name="proteinPer100g" type="text" inputmode="decimal" placeholder="31">
+            </div>
+          </div>
+        </fieldset>
+
+        <details class="more">
+          <summary>Quality, notes, favorite</summary>
+          <div class="field">
+            <label for="f-quality">Quality <output id="quality-out" for="f-quality">not rated</output></label>
+            <div class="quality-row">
+              <input id="f-quality" name="quality" type="range" min="0" max="10" step="1" value="5">
+              <button class="btn btn-ghost btn-sm" type="button" id="quality-clear">Clear</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-notes">Notes</label>
+            <textarea id="f-notes" name="notes" rows="2" maxlength="1000"></textarea>
+          </div>
+          <label class="check"><input type="checkbox" name="favorite"><span>Favorite</span></label>
+        </details>
+      </div>
+
+      <footer class="sheet-foot">
+        <div class="preview" aria-live="polite">
+          <div><span class="preview-label" id="pv-target-label">per 30 g protein</span><strong id="pv-target">—</strong></div>
+          <div><span class="preview-label">per g protein</span><strong id="pv-gram">—</strong></div>
+          <div class="pv-package hidden"><strong id="pv-package">—</strong></div>
+          <p class="preview-error hidden" id="pv-error"></p>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-danger-ghost hidden" type="button" id="item-delete"><svg class="icon"><use href="#i-trash"/></svg><span>Delete</span></button>
+          <button class="btn btn-ghost hidden" type="button" id="item-duplicate"><svg class="icon"><use href="#i-copy"/></svg><span>Duplicate</span></button>
+          <span class="spacer"></span>
+          <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog" novalidate>
+      <header class="sheet-head">
+        <h2 id="settings-title">Settings</h2>
+        <button class="btn-icon" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="sheet-body">
+        <fieldset class="group">
+          <legend>Comparison <span class="legend-note">shared by all your devices</span></legend>
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-target">Protein target (g)</label>
+              <input id="s-target" name="targetGrams" type="text" inputmode="numeric" placeholder="30">
+            </div>
+            <div class="field">
+              <label for="s-currency">Currency symbol</label>
+              <input id="s-currency" name="currencySymbol" type="text" maxlength="4" placeholder="$">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="group">
+          <legend>Appearance <span class="legend-note">this device</span></legend>
+          <div class="segmented">
+            <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+            <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="group">
+          <legend>Data</legend>
+          <div class="data-actions">
+            <a class="btn btn-ghost" href="/api/export" download><svg class="icon"><use href="#i-download"/></svg><span>Export JSON</span></a>
+            <label class="btn btn-ghost"><svg class="icon"><use href="#i-upload"/></svg><span>Import JSON</span><input type="file" id="import-file" accept="application/json,.json" class="visually-hidden"></label>
+            <button class="btn btn-ghost" type="button" id="settings-samples">Load examples</button>
+          </div>
+          <p class="hint">Import adds items; it never replaces what's there.</p>
+        </fieldset>
+      </div>
+      <footer class="sheet-foot">
+        <div class="sheet-actions">
+          <span class="spacer"></span>
+          <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

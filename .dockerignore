@@ -1,4 +1,4 @@
-ppc/reference/
-**/.DS_Store
-**/Thumbs.db
-.git
+*
+!package.json
+!server/
+!public/

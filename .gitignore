@@ -1,2 +1,5 @@
-./reference
-./.vscode
+node_modules/
+data/
+.vscode/
+.DS_Store
+Thumbs.db

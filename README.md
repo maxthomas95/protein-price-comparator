@@ -1,107 +1,77 @@
-# 🥩 Protein Price Comparator
+# Protein Price Comparator
 
-Compare grocery items and protein powders by cost per gram of protein and cost per 30g. 
+Compare foods and protein powders by what protein actually costs: price per gram of protein and per serving (30 g by default).
 
-I’ve always wanted an easy way to compare which proteins are cheaper.
-Sure, not all proteins are equal (something to explore in the future), but for now I wanted a simple, visual way to line up foods and powders side by side and see the cost per gram of protein — and especially what 30g of protein actually costs across different sources.
+I wanted a quick way to line up chicken, yogurt, tuna and powders side by side and see which is the cheapest protein. Not all protein is equal (quality is tracked, but not weighted), but the price math is the part I kept doing on my phone in the store.
 
-<img width="1210" height="422" alt="image" src="https://github.com/user-attachments/assets/1a693d55-f1bb-4c93-81dd-353b4ee66dd7" />
+## Features
 
-## ✨ Features (MVP)
-- Add items via:
-  - Unit price (e.g. $2.49 / lb)
-  - Total price + package (e.g. $39.99 for 5 lb)
-- Protein basis:
-  - Per 100 g (e.g. 31 g / 100 g)
-  - Per serving (e.g. 25 g in a 32 g scoop)
-- Instant calculations:
-  - $/g and $/30g
-- Sort, search, and ⭐ favorites
-- Settings: currency symbol and default target (30g)
-- Demo items on first run
+- **Two ways to enter price:** package price and size ($39.99 for 5 lb), or price per weight ($2.49 / lb).
+- **Two ways to enter protein:** per serving straight from the label (25 g in a 32 g scoop), or per 100 g.
+- **Instant comparison:** cost per target serving and per gram, a best-value card, bars and "1.8×" against the cheapest.
+- **Same data on every device:** the server holds the list; phone and desktop stay in sync.
+- **Works offline:** the last copy shows without a connection, and edits made offline are sent when you're back.
+- Search, favorites, sort, quality 0–10 and notes. Duplicate an item, delete with undo.
+- Light and dark themes. Installable as an app on a phone's home screen.
+- Export and import as JSON.
 
-## Tech stack
+## How it works
 
-- Static site: HTML, CSS, vanilla JS modules ([index.html](index.html), [css/styles.css](css/styles.css), [js/app.js](js/app.js), [js/calc.js](js/calc.js), [js/format.js](js/format.js), [js/storage.js](js/storage.js), [js/dom.js](js/dom.js))
-- API: Node.js (Express + CORS) ([api/server.js](api/server.js), [api/package.json](api/package.json))
-- Reverse proxy: Nginx ([nginx.conf](nginx.conf))
-- Containerization: Dockerfiles + Compose ([Dockerfile](Dockerfile), [api/Dockerfile](api/Dockerfile), [docker-compose.yml](docker-compose.yml), [.dockerignore](.dockerignore))
+One small Node server (no npm dependencies) serves the page from `public/` and a JSON API, and keeps the data in a single file, `$DATA_DIR/state.json`.
 
-## Project structure (key files)
+- Each item is saved on its own (`PUT /api/items/:id`, `DELETE /api/items/:id`), stamped with the time it was edited. The server keeps the newest version, so a phone that was offline can't overwrite a newer edit made on the desktop, and a delete can't be undone by an old edit arriving late.
+- The browser keeps the last server copy and a queue of unsent changes in `localStorage`. Open tabs re-check the server when you return to them and every 30 seconds while visible.
+- There is no login. Run it on a private network or behind something that handles access.
 
-- Frontend entry: [index.html](index.html)
-- Frontend logic: [js/app.js](js/app.js), calculations in [js/calc.js](js/calc.js), persistence in [js/storage.js](js/storage.js), formatting in [js/format.js](js/format.js), DOM helpers in [js/dom.js](js/dom.js)
-- API service: [api/server.js](api/server.js) with endpoints GET /api/health, GET/PUT /api/state; npm scripts in [api/package.json](api/package.json)
-- Nginx config: [nginx.conf](nginx.conf) (serves / and proxies /api to the API service)
-- Containers and orchestration: [Dockerfile](Dockerfile) (web), [api/Dockerfile](api/Dockerfile) (API), [docker-compose.yml](docker-compose.yml)
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/health` | Health check |
+| `GET /api/state` | All items and settings |
+| `PUT /api/items/:id` | Create or update one item |
+| `DELETE /api/items/:id?deletedAt=<ms>` | Delete one item |
+| `PUT /api/settings` | Currency symbol and target grams |
+| `POST /api/import` | Add items (`{"items": [...]}`), never replacing existing ones |
+| `GET /api/export` | Download everything as JSON |
 
-## Quickstart (local, without Docker)
+## Run it
 
-You can run the frontend alone (offline mode) or run the API as well.
+Docker:
 
-Frontend only:
-- Option A — VS Code Live Server: open [index.html](index.html) with “Open with Live Server”.
-- Option B — Python http.server:
-  ```
-  python -m http.server 5173
-  ```
-  Then open http://localhost:5173
-
-Note: When the API is unreachable, the app automatically switches to Offline mode and uses LocalStorage for persistence (see [js/storage.js](js/storage.js)).
-
-Run the API:
-```
-cd api
-npm install
-npm start
-```
-- The API listens on http://localhost:3000 (configurable via PORT). Health check: http://localhost:3000/api/health. State endpoints: GET/PUT http://localhost:3000/api/state. Data is saved to /data/state.json on the host.
-- To use the API with the frontend without Docker, serve the frontend through a dev server that proxies /api to http://localhost:3000; otherwise the UI will remain in Offline mode.
-
-## Quickstart (Docker Compose)
-
-Requires Docker Desktop (Compose v2).
-
-```
+```sh
 docker compose up --build
+# http://localhost:8080
 ```
 
-- Open http://localhost
-- The web container serves the static app and proxies /api to the API container per [nginx.conf](nginx.conf).
-- Published ports (from [docker-compose.yml](docker-compose.yml)): 80:80 (web), 3000:3000 (API). The API is also reachable directly at http://localhost:3000.
-- Persistent state is stored at /data inside the API container via the ppc-data volume.
+Node 22 or newer, no install step:
 
-## Configuration
+```sh
+npm run dev      # http://localhost:8080, data in ./data
+npm test
+```
 
-- API
-  - PORT: port to listen on (default 3000). Set via environment (see [docker-compose.yml](docker-compose.yml)); used by [api/server.js](api/server.js).
-  - Data directory: fixed to /data inside the API (see [api/server.js](api/server.js)); ensure the path is writable when running outside Docker.
-- Nginx: see [nginx.conf](nginx.conf) for the /api reverse proxy to http://api:3000/api/.
+| Variable | Default | |
+| --- | --- | --- |
+| `PORT` | `8080` | Listen port |
+| `DATA_DIR` | `/data` | Where `state.json` lives |
 
-## Development tips
+Back up `state.json` (or use Export). If the file is unreadable the server refuses to start rather than starting empty and overwriting it.
 
-- Main UI logic: [js/app.js](js/app.js)
-- Core calculations: [js/calc.js](js/calc.js)
-- Persistence and Offline mode: [js/storage.js](js/storage.js)
-- Formatting helpers: [js/format.js](js/format.js)
-- DOM helpers: [js/dom.js](js/dom.js)
-- When running via Docker, rebuild after changes:
-  ```
-  docker compose up --build
-  ```
+## Project layout
+
+```
+server/server.js   HTTP server: static files, API, security headers
+server/store.js    validation, last-write-wins merge, atomic file writes
+public/            the app (plain HTML, CSS and JS modules, no build step)
+  js/calc.js       unit conversion and cost math (shared with the tests)
+  js/sync.js       server sync, offline queue, old-version import
+  js/app.js        rendering and interaction
+test/              node --test suites for the math and the API
+```
+
+## Upgrading from 0.1
+
+Version 0.1 saved items in the browser only. The first time 1.0 is opened in a browser that still holds 0.1 data, it offers to import those items into the server (the untouched demo rows are skipped). The old data is left in place.
 
 ## Changelog
 
-See [changelog.md](changelog.md).
-
-## Versioning
-
-This project follows Semantic Versioning: https://semver.org
-
-## Contributing
-
-Small PRs and bug reports are welcome. Keep changes focused and include updates to [README.md](README.md) and [changelog.md](changelog.md) when applicable.
-
-## License
-
-No license specified.
+See [changelog.md](changelog.md). Versions follow [Semantic Versioning](https://semver.org).

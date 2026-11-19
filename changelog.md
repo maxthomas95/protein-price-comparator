@@ -1,15 +1,39 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on Keep a Changelog 1.1.0 (https://keepachangelog.com/en/1.1.0/) and this project adheres to Semantic Versioning 2.0.0 (https://semver.org/spec/v2.0.0.html).
+All notable changes to this project are documented here. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
+
+## 1.0.0 — 2026-11-18
+
+### Added
+- Server-backed data shared by every device: per-item saves with newest-edit-wins, delete tombstones, and an offline queue that sends changes when the connection returns.
+- Redesigned, mobile-first interface: cards on phones and a table on desktop, a best-value card, comparison bars and "×" against the cheapest, bottom-sheet editor with a live preview, light and dark themes.
+- Installable web app (manifest, icons, service worker for offline start).
+- Delete with undo, duplicate from the editor, store suggestions, comma decimals ("1,18").
+- Settings: export and import JSON, load example items.
+- One-time import of items saved in the browser by version 0.1.
+- Tests for the cost math and the API (`npm test`).
+
+### Changed
+- One container: a dependency-free Node 26 server serves the page and the API, replacing nginx plus Express. Runs as a non-root user with a health check.
+- Cost per serving shows 2 decimals, cost per gram 3.
+- Unit conversion uses the exact definitions of lb and oz.
+- Example items are added only on request; an empty list stays empty.
+
+### Fixed
+- Deleting every item no longer brings the demo items back.
+- Edits made after a failed save are no longer lost, and a pending save is no longer dropped when the tab closes.
+- Two devices no longer overwrite each other's changes.
+- Browsers no longer keep old CSS and JavaScript for a week after an update.
+- Protein amounts heavier than the food itself are rejected.
+- Cancelling a duplicate no longer leaves a copy behind.
+- The server no longer serves its own source files, accepts cross-site writes, or overwrites an unreadable data file.
+
+### Removed
+- nginx, Express and CORS; the `reference/` copy of the old website and the `cline/` planning prompt (both remain in Git history).
 
 ## 0.1.0 — 2025-09-22
 
 ### Added
-- Static site UI: [index.html](index.html), [css/styles.css](css/styles.css), core JS modules [js/app.js](js/app.js), [js/calc.js](js/calc.js), [js/format.js](js/format.js), [js/storage.js](js/storage.js), [js/dom.js](js/dom.js), and assets [assets/icons.svg](assets/icons.svg).
-- Node API service (Express + CORS): [api/server.js](api/server.js), [api/package.json](api/package.json). Endpoints: GET /api/health and GET/PUT /api/state; file persistence under /data.
-- Containerization and reverse proxy: [Dockerfile](Dockerfile), [api/Dockerfile](api/Dockerfile), [docker-compose.yml](docker-compose.yml), [nginx.conf](nginx.conf), and [.dockerignore](.dockerignore). Compose exposes 80:80 for web and 3000:3000 for API; ppc-data volume mounts /data; ppc-network connects services.
-- Offline-first storage fallback to LocalStorage implemented in [js/storage.js](js/storage.js) when API is unavailable.
+- Static site UI with LocalStorage persistence, an optional Node API (Express + CORS) with file persistence under `/data`, Dockerfiles, Compose and an nginx reverse proxy.

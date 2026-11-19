@@ -1,0 +1,13 @@
+{
+  "name": "protein-price-comparator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare foods and powders by the cost of a serving of protein. One small Node server, no dependencies.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "PORT=8080 DATA_DIR=./data node --watch server/server.js",
+    "test": "node --test test/"
+  }
+}
