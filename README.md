@@ -12,7 +12,7 @@ I wanted a quick way to line up chicken, yogurt, tuna and powders side by side a
 - **Same data on every device:** the server holds the list; phone and desktop stay in sync.
 - **Works offline:** the last copy shows without a connection, and edits made offline are sent when you're back.
 - Search, favorites, sort, quality 0–10 and notes. Duplicate an item, delete with undo.
-- Light and dark themes. Installable as an app on a phone's home screen.
+- Dark and light themes from the shared house-style design system (`public/house`). Installable as an app on a phone's home screen.
 - Export and import as JSON.
 
 ## How it works

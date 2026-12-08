@@ -345,7 +345,7 @@ function currentTheme() {
 }
 
 function applyTheme(theme) {
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme === 'light' ? 'paper' : 'dark';
   else delete document.documentElement.dataset.theme;
   try {
     if (theme === 'system') localStorage.removeItem(THEME_KEY);

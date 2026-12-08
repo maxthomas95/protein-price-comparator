@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Protein Price Comparator</title>
   <meta name="description" content="Compare foods and powders by what a serving of protein actually costs.">
-  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c0e12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171c22" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="house/fonts.css">
+  <link rel="stylesheet" href="house/house.css">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/theme.js"></script>
   <script type="module" src="js/app.js"></script>
@@ -24,7 +26,6 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></symbol>
-    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 17h5"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></symbol>
   </svg>
@@ -32,7 +33,6 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <div class="brand">
-        <img src="icons/icon.svg" alt="" width="28" height="28">
         <div>
           <h1>Protein Price</h1>
           <p class="sync" id="sync-status" role="status"><span class="dot"></span><span class="sync-text">Loading…</span></p>
@@ -59,7 +59,6 @@
     </section>
 
     <section class="best hidden" id="best" aria-label="Best value">
-      <div class="best-icon"><svg class="icon"><use href="#i-trophy"/></svg></div>
       <div class="best-body">
         <p class="eyebrow" id="best-label">Best value</p>
         <p class="best-name" id="best-name"></p>
@@ -114,9 +113,11 @@
     </section>
   </main>
 
-  <button class="fab" id="fab" type="button" aria-label="Add item">
-    <svg class="icon"><use href="#i-plus"/></svg>
-  </button>
+  <div class="actionbar">
+    <button class="btn btn-primary" id="fab" type="button">
+      <svg class="icon"><use href="#i-plus"/></svg><span>Add item</span>
+    </button>
+  </div>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 

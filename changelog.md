@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format is based on 
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-07
+
+### Changed
+- New look from the shared house-style design system (version 0.1.0, copied into `public/house`): the `dark` theme by default and `paper` as the light theme. Fonts are IBM Plex Sans and JetBrains Mono, served by the app.
+- The list is rows divided by lines instead of separate cards, with the comparison bar across the full row. Prices and other numbers use the mono face.
+- On phones, "Add item" is a full-width bar at the bottom instead of a round floating button, and "Save" in the editor is full width.
+- Green now only marks the best value and the synced state. A favourite is a filled star rather than a gold one.
+
+### Fixed
+- The best-value panel no longer touches the top bar.
+- Tapping an item on a phone no longer leaves its name highlighted.
+
+### Removed
+- The app's own colour palette, the trophy icon, and the icon beside the title.
+
 ## 1.0.0 — 2026-11-18
 
 ### Added
