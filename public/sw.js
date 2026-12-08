@@ -2,7 +2,7 @@
 // on the next load; the cache is only a fallback. API calls are never cached here (sync.js keeps
 // its own copy of the data).
 
-const CACHE = 'ppc-shell-v3';
+const CACHE = 'ppc-shell-v4';
 const SHELL = [
   '/', '/css/styles.css', '/manifest.webmanifest', '/icons/icon.svg',
   '/house/house.css', '/house/fonts.css',

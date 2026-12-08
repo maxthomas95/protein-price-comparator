@@ -1,6 +1,6 @@
 {
   "name": "protein-price-comparator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Compare foods and powders by the cost of a serving of protein. One small Node server, no dependencies.",
   "type": "module",

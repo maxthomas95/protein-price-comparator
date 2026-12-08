@@ -46,7 +46,11 @@ An app ships `dark` and `paper` together. With no `data-theme` set, `house.css` 
 
 ## Jarvis extras
 
-`jarvis` is the same parts with a layer on top: square corners with two corner brackets on panels, capitals with wide spacing for the title and buttons, a glow (`--glow`) on numbers and bars, gold as the highlight. Scan lines and rotating rings belong to full-screen displays only. The layer is at the end of `recipes.css`.
+`jarvis` is the same parts with a layer on top: square corners with two corner brackets on panels, capitals with wide spacing for the title and buttons, a glow (`--glow`) on numbers and bars, gold as the highlight. Scan lines and rotating rings belong to full-screen displays only. The layer is at the end of `recipes.css`. The theme also has extra colours that only the HUD uses: its glass and glow shades, and the red set for the lockdown state (`--lockdown-*`). Any colour in a Jarvis file must be one of the theme's; `python3 build.py lint --theme jarvis <file>` checks.
+
+## Icons
+
+An app's icon is the dark surface, the app's initials (one or two letters) in the bold mono face, and the accent cursor block after them. `python3 build.py icon PP <dir>` writes it: `icon.svg` (rounded, for favicons and the web manifest), `icon-maskable.svg` (full bleed, for maskable and Apple icons) and `icon-foreground.svg` (no background, for an Android adaptive icon over `surface-1`). It is the same idea as VoidCode's mark, a prompt and a cursor in a dark panel.
 
 ## Not allowed
 

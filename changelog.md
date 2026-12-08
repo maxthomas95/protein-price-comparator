@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is based on 
 
 ## Unreleased
 
+## 1.1.1 — 2026-12-07
+
+### Changed
+- New app icon in the house style: the initials and the cursor block on the dark surface, replacing the green one. An installed copy picks it up when the phone next refreshes the app, or after removing and adding it again.
+- house-style copy updated to 0.2.0 (no change to this app's look).
+
 ## 1.1.0 — 2026-12-07
 
 ### Changed
