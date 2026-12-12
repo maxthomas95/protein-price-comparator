@@ -1,8 +1,15 @@
 # Protein Price Comparator
 
-Compare foods and protein powders by what protein actually costs: price per gram of protein and per serving (30 g by default).
+Compare foods and powders by cost per gram of protein or per serving. Set your own protein target or use the default of 30 g.
 
-I wanted a quick way to line up chicken, yogurt, tuna and powders side by side and see which is the cheapest protein. Not all protein is equal (quality is tracked, but not weighted), but the price math is the part I kept doing on my phone in the store.
+I wanted a quick way to line up chicken, yogurt, tuna and powders side by side. I kept doing the math on my phone in the store.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/quality-phone.png">
+  <img alt="Four example foods compared at 30 g of protein. Chicken breast costs the least at $0.53 per serving." src="docs/images/cost-desktop.png">
+</picture>
+
+Choose **Load examples** to try it. The [desktop view](docs/images/cost-desktop.png) shows chicken breast at **$0.53** per 30 g of protein and whey isolate at **$0.68**. In the [phone view](docs/images/quality-phone.png), sorting by quality puts whey first at 9/10. Chicken still wins on price.
 
 ## Features
 
