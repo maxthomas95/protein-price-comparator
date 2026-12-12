@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format is based on 
 
 ## Unreleased
 
+## 1.1.2 — 2026-12-12
+
+### Changed
+- The comparison opens with the cost for your protein target, the item name and a small grocery illustration. Long names wrap in the list.
+- Sorting by quality shows ratings on phones. Unrated items and zero ratings are distinct.
+- The editor keeps Save within reach on small screens and shows a starting hint for a new item.
+
+### Fixed
+- A single usable price no longer gets a “Best” label or a comparison bar.
+- The table fits at tablet widths. Edit buttons include the visible brand and store in their accessible names.
+
 ## 1.1.1 — 2026-12-07
 
 ### Changed

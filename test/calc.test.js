@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { derive, gramsIn, validateItem } from '../public/js/calc.js';
+import { compareRows, derive, gramsIn, validateItem } from '../public/js/calc.js';
 import { SAMPLES } from '../public/js/samples.js';
 
 const close = (a, b, eps = 1e-4) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -40,4 +40,21 @@ test('missing fields give a reason, not NaN', () => {
   const d = derive({ name: 'x', priceMode: 'totalPrice', priceTotal: 5, proteinBasis: 'per100g', proteinPer100g: 10 });
   assert.equal(d.valid, false);
   assert.match(d.reason, /package size/);
+});
+
+test('no winner or comparison bar for a single calculable match', () => {
+  const row = { d: derive(SAMPLES[0]) };
+  const missing = { d: derive({ name: 'Missing price' }) };
+  assert.deepEqual(compareRows([]), { best: null, max: 0, count: 0 });
+  assert.deepEqual(compareRows([row]), { best: null, max: 0, count: 1 });
+  assert.deepEqual(compareRows([row, missing]), { best: null, max: 0, count: 1 });
+});
+
+test('compares valid matches by target cost regardless of sort order', () => {
+  const a = { d: derive(SAMPLES[0], 45) };
+  const b = { d: derive(SAMPLES[1], 45) };
+  const result = compareRows([b, { d: { valid: false } }, a]);
+  assert.equal(result.best, a);
+  assert.equal(result.max, b.d.costPerTarget);
+  assert.equal(result.count, 2);
 });

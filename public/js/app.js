@@ -1,6 +1,6 @@
 // Protein Price Comparator: rendering and interaction.
 
-import { derive } from './calc.js';
+import { derive, compareRows } from './calc.js';
 import * as fmt from './format.js';
 import { qs, qsa, h, icon, on, parseNum } from './dom.js';
 import { createSync, newId, legacyItems, markLegacyHandled, DEFAULT_SETTINGS } from './sync.js';
@@ -87,11 +87,10 @@ function visibleRows() {
 
 function render() {
   const rows = visibleRows();
-  const valid = rows.filter((r) => r.d.valid);
-  const best = valid.reduce((m, r) => (!m || r.d.costPerTarget < m.d.costPerTarget ? r : m), null);
-  const max = valid.reduce((m, r) => Math.max(m, r.d.costPerTarget), 0);
+  const { best, max, count } = compareRows(rows);
 
-  renderBest(best, valid.length);
+  renderBest(best, count);
+  el.list.dataset.sort = ui.sortKey;
   el.list.replaceChildren(...rows.map((r) => renderRow(r, best, max)));
   renderEmpty(rows.length);
   renderControls();
@@ -99,13 +98,15 @@ function render() {
 }
 
 function renderBest(best, count) {
-  el.best.classList.toggle('hidden', !best || count < 2);
+  el.best.classList.toggle('hidden', !best);
   if (!best) return;
-  const label = ui.search ? 'Best match' : ui.filter === 'favorites' ? 'Best favorite' : 'Best value';
-  qs('#best-label').textContent = `${label} · of ${count}`;
+  const group = ui.search.trim() ? 'matches' : ui.filter === 'favorites' ? 'favorites' : 'items';
+  qs('#best-label').textContent = `Best value · ${count} ${group}`;
   qs('#best-name').textContent = best.item.name;
   qs('#best-meta').textContent = [best.item.brand, best.item.store].filter(Boolean).join(' · ') || fmt.priceSummary(best.item, symbol());
-  qs('#best-price').textContent = fmt.money(best.d.costPerTarget, symbol());
+  const price = fmt.money(best.d.costPerTarget, symbol());
+  qs('#best-price').textContent = price;
+  el.best.classList.toggle('long-price', price.length > 6);
   qs('#best-unit').textContent = `per ${target()} g protein`;
 }
 
@@ -113,11 +114,15 @@ function renderRow({ item, d }, best, max) {
   const isBest = best && best.item.id === item.id && d.valid;
   const meta = [item.brand, item.store].filter(Boolean).join(' · ');
 
+  const price = fmt.money(d.costPerTarget, symbol());
   const value = d.valid
-    ? h('div', { class: 'item-value' },
-      h('span', { class: 'value-price' }, fmt.money(d.costPerTarget, symbol())),
-      h('span', { class: 'value-rel' }, isBest ? 'Best' : best ? fmt.ratio(d.costPerTarget / best.d.costPerTarget) : ''),
-      barEl(max ? d.costPerTarget / max : 0))
+    ? h('div', { class: 'item-value', role: 'group', 'aria-label': `Cost per ${target()} g of protein` },
+      h('span', { class: price.length > 9 ? 'value-price wide' : 'value-price' }, price),
+      best
+        ? h('span', { class: 'value-rel', title: isBest ? 'Lowest cost' : 'Times the lowest cost' },
+          isBest ? 'Best' : fmt.ratio(d.costPerTarget / best.d.costPerTarget))
+        : h('span', { class: 'value-rel solo' }, `per ${target()} g`),
+      best ? barEl(d.costPerTarget / max) : null)
     : h('div', { class: 'item-value' }, h('span', { class: 'value-invalid', title: d.reason }, 'Incomplete'));
 
   const fav = h('button', {
@@ -128,14 +133,17 @@ function renderRow({ item, d }, best, max) {
 
   return h('li', { class: `item${isBest ? ' is-best' : ''}${d.valid ? '' : ' is-invalid'}`, dataset: { id: item.id } },
     fav,
-    h('button', { class: 'item-main', type: 'button', dataset: { action: 'edit' }, 'aria-label': `Edit ${item.name}` },
+    h('button', { class: 'item-main', type: 'button', dataset: { action: 'edit' }, title: 'Edit item' },
+      h('span', { class: 'visually-hidden' }, 'Edit '),
       h('span', { class: 'item-name' }, item.name),
       meta ? h('span', { class: 'item-meta' }, meta) : null),
     h('div', { class: 'item-facts' },
       h('span', { class: 'fact fact-price' }, fmt.priceSummary(item, symbol())),
       h('span', { class: 'fact fact-protein' }, fmt.proteinSummary(item)),
       h('span', { class: 'fact fact-gram' }, d.valid ? `${fmt.perGram(d.costPerGram, symbol())}` : '—'),
-      h('span', { class: 'fact fact-quality' }, item.quality ?? '—')),
+      h('span', { class: 'fact fact-quality' },
+        item.quality == null ? null : h('span', { class: 'quality-label' }, 'Quality '),
+        item.quality == null ? 'Unrated' : `${item.quality}/10`)),
     value,
     h('div', { class: 'item-actions' },
       h('button', { class: 'btn-icon', type: 'button', dataset: { action: 'duplicate' }, 'aria-label': `Duplicate ${item.name}`, title: 'Duplicate' }, icon('copy')),
@@ -153,11 +161,12 @@ function renderEmpty(shown) {
   // Before the first load (no cached copy yet) show nothing rather than a misleading "no items".
   const show = shown === 0 && (data.loaded || !noItems);
   el.empty.classList.toggle('hidden', !show);
+  qs('.toolbar').classList.toggle('hidden', show && noItems && !ui.search && ui.filter === 'all');
   qs('.list-head').classList.toggle('hidden', shown === 0);
   if (!show) return;
   qs('#empty-title').textContent = noItems ? 'No items yet' : 'Nothing matches';
   qs('#empty-text').textContent = noItems
-    ? `Add what you buy and see what ${target()} g of protein really costs.`
+    ? `Add your first item to see what ${target()} g of protein costs.`
     : 'Try another search, or show all items.';
   qs('#empty-actions').classList.toggle('hidden', !noItems);
 }
@@ -299,7 +308,8 @@ function updatePreview(showError) {
       `${Math.round(d.packageProtein).toLocaleString()} g protein in the package (${n < 1 ? 'under 1' : `about ${n}`} × ${target()} g)`;
   }
   // The first missing field is a hint while typing and an error after a failed save.
-  const reason = d.valid ? '' : d.reason;
+  const starting = editing.isNew && !formDirty && !showError;
+  const reason = d.valid ? '' : starting ? 'Enter a price and protein amount to see the cost.' : d.reason;
   err.textContent = reason;
   err.classList.toggle('hidden', !reason);
   err.classList.toggle('is-error', Boolean(showError && reason));
@@ -394,7 +404,6 @@ function bind() {
   const add = () => openEditor(blankItem(), true);
   qs('#add-btn').addEventListener('click', add);
   qs('#fab').addEventListener('click', add);
-  qs('#empty-add').addEventListener('click', add);
   qs('#settings-btn').addEventListener('click', openSettings);
   qs('#empty-samples').addEventListener('click', () => importList(SAMPLES, ' (examples)'));
   qs('#settings-samples').addEventListener('click', async () => {

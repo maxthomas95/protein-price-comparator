@@ -8,7 +8,7 @@ I wanted a quick way to line up chicken, yogurt, tuna and powders side by side a
 
 - **Two ways to enter price:** package price and size ($39.99 for 5 lb), or price per weight ($2.49 / lb).
 - **Two ways to enter protein:** per serving straight from the label (25 g in a 32 g scoop), or per 100 g.
-- **Instant comparison:** cost per target serving and per gram, a best-value card, bars and "1.8×" against the cheapest.
+- **Instant comparison** shows the cost per target serving and per gram. With two or more valid prices, the summary highlights the cheapest match and the bars compare the rest. A label of “1.8×” means 1.8 times the lowest cost.
 - **Same data on every device:** the server holds the list; phone and desktop stay in sync.
 - **Works offline:** the last copy shows without a connection, and edits made offline are sent when you're back.
 - Search, favorites, sort, quality 0–10 and notes. Duplicate an item, delete with undo.

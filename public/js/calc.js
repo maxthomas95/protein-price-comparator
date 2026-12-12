@@ -82,3 +82,12 @@ export function derive(item, targetGrams = 30) {
   }
   return result;
 }
+
+/** Only compare items with usable prices in the current search or favorites view. */
+export function compareRows(rows) {
+  const valid = rows.filter((r) => r.d.valid);
+  if (valid.length < 2) return { best: null, max: 0, count: valid.length };
+  const best = valid.reduce((a, b) => b.d.costPerTarget < a.d.costPerTarget ? b : a);
+  const max = valid.reduce((m, r) => Math.max(m, r.d.costPerTarget), 0);
+  return { best, max, count: valid.length };
+}
